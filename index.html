@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusSwap — Borrow. Share. Save.</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  :root{--green:#00ffb2;--blue:#37d5ff;--bg:#04121a;}
+  body{background:var(--bg);color:#eafff8;font-family:"Poppins",system-ui,sans-serif;}
+  .grad-text{background:linear-gradient(90deg,var(--green),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .btn-grad{background:linear-gradient(90deg,var(--green),var(--blue));color:#04121a;font-weight:700;border:0;}
+  .btn-grad:hover{color:#04121a;filter:brightness(1.1);}
+  .btn-outline-grad{border:1px solid rgba(0,255,178,.5);color:#7dffd8;font-weight:600;}
+  .btn-outline-grad:hover{background:rgba(0,255,178,.12);color:#fff;}
+  .glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:24px;backdrop-filter:blur(14px);}
+  .muted{color:#9fbab4;}
+  .eyebrow{color:#7dffd8;letter-spacing:2px;text-transform:uppercase;font-size:.8rem;}
+
+  /* CSS-only page routing */
+  .page{display:none;min-height:100vh;padding-top:72px;animation:fade .45s ease;}
+  .page:target{display:block;}
+  body:not(:has(.page:target)) #home{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .navbar .nav-link{color:#9fbab4;border-radius:999px;padding:.45rem 1rem;}
+  .navbar .nav-link:hover{color:#fff;}
+  body:not(:has(.page:target)) a.nav-link[href="#home"],
+  body:has(#home:target) a.nav-link[href="#home"],
+  body:has(#browse:target) a.nav-link[href="#browse"],
+  body:has(#post:target) a.nav-link[href="#post"],
+  body:has(#dashboard:target) a.nav-link[href="#dashboard"],
+  body:has(#impact:target) a.nav-link[href="#impact"]{
+    background:linear-gradient(90deg,var(--green),var(--blue));color:#04121a;font-weight:600;}
+
+  .navbar{background:rgba(4,18,26,.85);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.08);}
+  .logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--blue));color:#04121a;display:inline-grid;place-items:center;font-weight:900;}
+
+  .hero{position:relative;min-height:calc(100vh - 72px);display:flex;align-items:center;text-align:center;overflow:hidden;
+    background:radial-gradient(circle at 20% 20%,rgba(0,255,178,.18),transparent 40%),radial-gradient(circle at 80% 70%,rgba(55,213,255,.15),transparent 45%);}
+  .hero h1{font-size:clamp(2.5rem,7vw,5.2rem);font-weight:800;letter-spacing:-2px;line-height:1.05;}
+  .waves{position:absolute;left:0;right:0;bottom:0;height:38vh;pointer-events:none;}
+  .waves svg{position:absolute;bottom:0;width:200%;height:100%;}
+  .w1{animation:drift 14s linear infinite;opacity:.35}
+  .w2{animation:drift 22s linear infinite reverse;opacity:.25}
+  .w3{animation:drift 32s linear infinite;opacity:.18}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .hero .container{position:relative;z-index:2;}
+  .search-box{max-width:660px;margin:auto;padding:8px;border-radius:999px;}
+  .search-box input{background:transparent;border:0;color:#fff;box-shadow:none;}
+  .search-box input:focus{background:transparent;color:#fff;box-shadow:none;}
+  .search-box input::placeholder{color:#8fa9a4;}
+  .stat b{font-size:1.9rem;color:#7dffd8;display:block;}
+
+  .item-card{transition:.3s;overflow:hidden;}
+  .item-card:hover{transform:translateY(-7px);border-color:rgba(0,255,178,.5);box-shadow:0 25px 60px rgba(0,255,178,.12);}
+  .thumb{height:150px;display:grid;place-items:center;font-size:3.4rem;background:linear-gradient(135deg,rgba(0,255,178,.16),rgba(55,213,255,.12));}
+  .tag{background:rgba(0,255,178,.13);color:#7dffd8;font-size:.72rem;border-radius:999px;padding:.3rem .7rem;}
+  .step-icon{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-size:1.6rem;background:rgba(0,255,178,.12);border:1px solid rgba(0,255,178,.3);}
+  .form-control,.form-select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:14px;padding:.8rem 1rem;}
+  .form-control:focus,.form-select:focus{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(0,255,178,.55);box-shadow:0 0 0 .25rem rgba(0,255,178,.1);}
+  .form-control::placeholder{color:#7f9a94;}
+  .form-select option{background:#07202b;color:#fff;}
+  .form-label{color:#9fbab4;font-size:.85rem;}
+  .form-check-input:checked{background-color:#00c98d;border-color:#00c98d;}
+  .avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;margin:auto;font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--green),var(--blue));color:#04121a;}
+  .req{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:1rem 1.2rem;}
+  .progress{background:rgba(255,255,255,.1);height:10px;}
+  .progress-bar{background:linear-gradient(90deg,var(--green),var(--blue));}
+  .auth-wrap{min-height:calc(100vh - 72px);display:flex;align-items:center;padding:40px 0;
+    background:radial-gradient(circle at 80% 20%,rgba(55,213,255,.15),transparent 45%),radial-gradient(circle at 15% 80%,rgba(0,255,178,.15),transparent 45%);}
+  .modal-content{background:#07202b;border:1px solid rgba(0,255,178,.35);border-radius:28px;color:#eafff8;}
+  a{color:#7dffd8;}
+  footer{border-top:1px solid rgba(255,255,255,.08);}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg fixed-top navbar-dark">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-white" href="#home">
+      <span class="logo-mark">S</span> CampusSwap
+    </a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#browse">Browse</a></li>
+        <li class="nav-item"><a class="nav-link" href="#post">Post Item</a></li>
+        <li class="nav-item"><a class="nav-link" href="#dashboard">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="#impact">Impact</a></li>
+      </ul>
+      <div class="d-flex gap-2">
+        <a href="#login" class="btn btn-outline-grad rounded-pill px-4">Log in</a>
+        <a href="#signup" class="btn btn-grad rounded-pill px-4">Sign up</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<!-- ========== HOME ========== -->
+<section class="page" id="home">
+  <div class="hero">
+    <div class="waves">
+      <svg class="w1" viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#00ffb2" d="M0,160 C180,60 360,260 540,160 C720,60 900,260 1080,160 C1260,60 1350,200 1440,160 L1440,320 L0,320Z"/></svg>
+      <svg class="w2" viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#37d5ff" d="M0,200 C200,120 340,280 540,200 C740,120 880,280 1080,200 C1240,130 1360,240 1440,200 L1440,320 L0,320Z"/></svg>
+      <svg class="w3" viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#00ffb2" d="M0,230 C160,170 380,290 540,230 C700,170 920,290 1080,230 C1240,170 1340,260 1440,230 L1440,320 L0,320Z"/></svg>
+    </div>
+    <div class="container py-5">
+      <span class="badge rounded-pill px-3 py-2 mb-4" style="background:rgba(0,255,178,.1);border:1px solid rgba(0,255,178,.35);color:#7dffd8;">● Campus Circular Economy</span>
+      <h1>Borrow what you need.<br><span class="grad-text">Share what you have.</span></h1>
+      <p class="muted fs-5 mx-auto mt-3" style="max-width:640px;">CampusSwap helps students borrow books, gadgets, lab kits, sports gear and event equipment instead of buying new ones.</p>
+      <form class="glass search-box d-flex mt-4" action="#browse">
+        <input class="form-control" type="search" placeholder="Search a calculator, microscope, camera, textbook…">
+        <a href="#browse" class="btn btn-grad rounded-pill px-4 d-flex align-items-center">Search</a>
+      </form>
+      <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
+        <a href="#signup" class="btn btn-grad rounded-pill px-4 py-2">Get started free</a>
+        <a href="#login" class="btn btn-outline-grad rounded-pill px-4 py-2">I already have an account</a>
+      </div>
+      <div class="row justify-content-center g-4 mt-4">
+        <div class="col-auto stat"><b>1,250+</b><span class="muted small">Items reused</span></div>
+        <div class="col-auto stat"><b>₹86,000</b><span class="muted small">Student savings</span></div>
+        <div class="col-auto stat"><b>320 kg</b><span class="muted small">Waste avoided</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-5">
+    <p class="eyebrow mb-2">How it works</p>
+    <h2 class="fw-bold display-6 mb-4">Turn idle campus items into shared resources</h2>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3"><div class="glass p-4 h-100"><div class="step-icon mb-3">📤</div><h5>Post an item</h5><p class="muted small mb-0">Add photos, condition, pickup point and lending duration.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="glass p-4 h-100"><div class="step-icon mb-3">🔍</div><h5>Find what you need</h5><p class="muted small mb-0">Search by category, hostel and availability.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="glass p-4 h-100"><div class="step-icon mb-3">🤝</div><h5>Borrow safely</h5><p class="muted small mb-0">Request an item and arrange pickup with the owner.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="glass p-4 h-100"><div class="step-icon mb-3">🌱</div><h5>Earn impact</h5><p class="muted small mb-0">Every borrow adds to your sustainability score.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== BROWSE ========== -->
+<section class="page" id="browse">
+  <div class="container py-5">
+    <p class="eyebrow mb-2">Campus marketplace</p>
+    <h2 class="fw-bold display-6 mb-2">Browse items to borrow</h2>
+    <p class="muted mb-4">Find items available around Unity Hostel &amp; PG, PW Hostel, Narayana Hostel and campus events.</p>
+    <div class="glass search-box d-flex mb-4 mx-0" style="max-width:600px;">
+      <input class="form-control" type="search" placeholder="Search items…">
+      <button class="btn btn-grad rounded-pill px-4">Search</button>
+    </div>
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">🧮</div><div class="p-3"><span class="tag">Electronics</span><h5 class="mt-2">Scientific Calculator</h5><p class="muted small mb-3">Unity Hostel &amp; PG • ₹20/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">🔬</div><div class="p-3"><span class="tag">Lab Equipment</span><h5 class="mt-2">Microscope</h5><p class="muted small mb-3">Science Block • ₹50/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">📷</div><div class="p-3"><span class="tag">Electronics</span><h5 class="mt-2">DSLR Camera</h5><p class="muted small mb-3">Media Club • ₹150/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">🏸</div><div class="p-3"><span class="tag">Sports</span><h5 class="mt-2">Badminton Racket</h5><p class="muted small mb-3">Sports Complex • ₹30/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">📚</div><div class="p-3"><span class="tag">Books</span><h5 class="mt-2">Python Programming Book</h5><p class="muted small mb-3">PW Hostel • ₹10/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">🎥</div><div class="p-3"><span class="tag">Event Gear</span><h5 class="mt-2">Projector</h5><p class="muted small mb-3">Student Center • ₹200/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">🔌</div><div class="p-3"><span class="tag">Electronics</span><h5 class="mt-2">Fast Charger</h5><p class="muted small mb-3">Narayana Hostel • ₹10/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">🎸</div><div class="p-3"><span class="tag">Event Gear</span><h5 class="mt-2">Acoustic Guitar</h5><p class="muted small mb-3">Music Club • ₹80/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">🪑</div><div class="p-3"><span class="tag">Furniture</span><h5 class="mt-2">Study Chair</h5><p class="muted small mb-3">PW Hostel • ₹40/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">🧪</div><div class="p-3"><span class="tag">Lab Equipment</span><h5 class="mt-2">Chemistry Lab Kit</h5><p class="muted small mb-3">Science Block • ₹60/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">🧥</div><div class="p-3"><span class="tag">Fashion</span><h5 class="mt-2">Winter Jacket</h5><p class="muted small mb-3">Unity Hostel &amp; PG • ₹25/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="glass item-card h-100"><div class="thumb">🎮</div><div class="p-3"><span class="tag">Electronics</span><h5 class="mt-2">Gaming Controller</h5><p class="muted small mb-3">Narayana Hostel • ₹50/day</p><div class="d-flex justify-content-between align-items-center"><small style="color:#7dffd8;">● Available</small><button class="btn btn-grad btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#requestModal">Borrow</button></div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== POST ITEM ========== -->
+<section class="page" id="post">
+  <div class="container py-5">
+    <p class="eyebrow mb-2">Share resources</p>
+    <h2 class="fw-bold display-6 mb-2">Post an item for others to borrow</h2>
+    <p class="muted mb-4">List something you own but don't use every day.</p>
+    <form class="glass p-4 p-md-5" onsubmit="return false;">
+      <div class="row g-4">
+        <div class="col-md-6"><label class="form-label">Item name</label><input class="form-control" placeholder="e.g. Scientific calculator"></div>
+        <div class="col-md-6"><label class="form-label">Category</label>
+          <select class="form-select"><option>Electronics</option><option>Books</option><option>Lab Equipment</option><option>Sports</option><option>Event Gear</option><option>Furniture</option></select></div>
+        <div class="col-md-6"><label class="form-label">Pickup location</label><input class="form-control" placeholder="e.g. Unity Hostel &amp; PG lobby"></div>
+        <div class="col-md-6"><label class="form-label">Lending duration</label>
+          <select class="form-select"><option>Few hours</option><option>1 day</option><option>Up to 3 days</option><option>Up to 1 week</option></select></div>
+        <div class="col-12"><label class="form-label">Upload photo</label><input type="file" class="form-control"></div>
+        <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" rows="4" placeholder="Describe the item and its condition."></textarea></div>
+        <div class="col-12"><button type="button" class="btn btn-grad w-100 py-3 rounded-4" data-bs-toggle="modal" data-bs-target="#postModal">Post Item</button></div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ========== DASHBOARD ========== -->
+<section class="page" id="dashboard">
+  <div class="container py-5">
+    <p class="eyebrow mb-2">Your activity</p>
+    <h2 class="fw-bold display-6 mb-4">Student dashboard</h2>
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="glass p-4 text-center">
+          <div class="avatar mb-3">P</div>
+          <h5>Prasoon Verma</h5>
+          <p class="muted small">Unity Hostel &amp; PG</p>
+          <div class="p-3 rounded-4 mt-3" style="background:rgba(0,255,178,.08);border:1px solid rgba(0,255,178,.28);">
+            <div class="fs-2 fw-bold" style="color:#7dffd8;">7</div><div class="muted small mb-3">Items reused</div>
+            <div class="fs-2 fw-bold" style="color:#7dffd8;">₹3,450</div><div class="muted small">Money saved</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="glass p-4">
+          <ul class="nav nav-pills mb-4 gap-2">
+            <li class="nav-item"><button class="nav-link active btn-grad" data-bs-toggle="pill" data-bs-target="#tabReq">Borrow requests</button></li>
+            <li class="nav-item"><button class="nav-link text-light" data-bs-toggle="pill" data-bs-target="#tabList">My listings</button></li>
+          </ul>
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="tabReq">
+              <div class="req d-flex justify-content-between align-items-center mb-3"><div><b>Scientific Calculator</b><div class="muted small">Requested by Riya (PW Hostel) • 2 hours ago</div></div><span class="badge text-bg-warning">Pending</span></div>
+              <div class="req d-flex justify-content-between align-items-center mb-3"><div><b>Badminton Racket</b><div class="muted small">Requested by Kabir (Narayana Hostel) • Yesterday</div></div><span class="badge text-bg-success">Approved</span></div>
+              <div class="req d-flex justify-content-between align-items-center"><div><b>DSLR Camera</b><div class="muted small">Returned by Meera • 3 days ago</div></div><span class="badge text-bg-secondary">Returned</span></div>
+            </div>
+            <div class="tab-pane fade" id="tabList">
+              <div class="req d-flex justify-content-between align-items-center mb-3"><div><b>Scientific Calculator</b><div class="muted small">Pickup: Unity Hostel &amp; PG • Available until Friday</div></div><span style="color:#7dffd8;">Active</span></div>
+              <div class="req d-flex justify-content-between align-items-center"><div><b>Python Textbook</b><div class="muted small">Pickup: Unity Hostel &amp; PG • Available all semester</div></div><span style="color:#7dffd8;">Active</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== IMPACT ========== -->
+<section class="page" id="impact">
+  <div class="container py-5">
+    <p class="eyebrow mb-2">Campus impact</p>
+    <h2 class="fw-bold display-6 mb-2">Small borrows. Big difference.</h2>
+    <p class="muted mb-4">Every reused item reduces unnecessary purchases, e-waste and clutter.</p>
+    <div class="row g-4 mb-4">
+      <div class="col-md-6 col-lg-3"><div class="glass p-4"><div class="display-6 fw-bold" style="color:#7dffd8;">1,250+</div><p class="muted mb-2">Items reused</p><div class="progress"><div class="progress-bar" style="width:82%"></div></div></div></div>
+      <div class="col-md-6 col-lg-3"><div class="glass p-4"><div class="display-6 fw-bold" style="color:#7dffd8;">₹86,000</div><p class="muted mb-2">Student savings</p><div class="progress"><div class="progress-bar" style="width:68%"></div></div></div></div>
+      <div class="col-md-6 col-lg-3"><div class="glass p-4"><div class="display-6 fw-bold" style="color:#7dffd8;">320 kg</div><p class="muted mb-2">Waste avoided</p><div class="progress"><div class="progress-bar" style="width:54%"></div></div></div></div>
+      <div class="col-md-6 col-lg-3"><div class="glass p-4"><div class="display-6 fw-bold" style="color:#7dffd8;">480</div><p class="muted mb-2">Active lenders</p><div class="progress"><div class="progress-bar" style="width:73%"></div></div></div></div>
+    </div>
+    <div class="glass p-4">
+      <h5 class="mb-3">Hostel leaderboard</h5>
+      <div class="req d-flex justify-content-between mb-3"><div><b>Unity Hostel &amp; PG</b><div class="muted small">312 items shared</div></div><span>🥇 1st</span></div>
+      <div class="req d-flex justify-content-between mb-3"><div><b>PW Hostel</b><div class="muted small">268 items shared</div></div><span>🥈 2nd</span></div>
+      <div class="req d-flex justify-content-between"><div><b>Narayana Hostel</b><div class="muted small">194 items shared</div></div><span>🥉 3rd</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== LOGIN ========== -->
+<section class="page" id="login">
+  <div class="auth-wrap">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+          <div class="glass p-4 p-md-5">
+            <div class="text-center mb-4">
+              <span class="logo-mark mb-3">S</span>
+              <h3 class="fw-bold">Welcome back</h3>
+              <p class="muted small">Log in to borrow and share on your campus.</p>
+            </div>
+            <form onsubmit="return false;">
+              <div class="mb-3"><label class="form-label">College email</label><input type="email" class="form-control" placeholder="prasoon@college.edu"></div>
+              <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" placeholder="••••••••"></div>
+              <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="remember"><label class="form-check-label muted small" for="remember">Remember me</label></div>
+                <a href="#login" class="small">Forgot password?</a>
+              </div>
+              <button type="button" class="btn btn-grad w-100 py-3 rounded-4" data-bs-toggle="modal" data-bs-target="#loginModal">Log in</button>
+            </form>
+            <p class="text-center muted small mt-4 mb-0">New to CampusSwap? <a href="#signup">Create an account</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SIGN UP ========== -->
+<section class="page" id="signup">
+  <div class="auth-wrap">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-6">
+          <div class="glass p-4 p-md-5">
+            <div class="text-center mb-4">
+              <span class="logo-mark mb-3">S</span>
+              <h3 class="fw-bold">Join CampusSwap</h3>
+              <p class="muted small">Create your student account in under a minute.</p>
+            </div>
+            <form onsubmit="return false;">
+              <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">Full name</label><input class="form-control" placeholder="Prasoon Verma"></div>
+                <div class="col-md-6"><label class="form-label">Student ID</label><input class="form-control" placeholder="Your student ID"></div>
+                <div class="col-12"><label class="form-label">College email</label><input type="email" class="form-control" placeholder="prasoon@college.edu"></div>
+                <div class="col-md-6"><label class="form-label">Department</label>
+                  <select class="form-select"><option>Computer Science</option><option>Electronics</option><option>Mechanical</option><option>Design</option><option>Commerce</option></select></div>
+                <div class="col-md-6"><label class="form-label">Hostel</label>
+                  <select class="form-select">
+                    <option selected>Unity Hostel &amp; PG</option>
+                    <option>PW Hostel</option>
+                    <option>Narayana Hostel</option>
+                    <option>Day scholar</option>
+                  </select></div>
+                <div class="col-md-6"><label class="form-label">Password</label><input type="password" class="form-control" placeholder="Create password"></div>
+                <div class="col-md-6"><label class="form-label">Confirm password</label><input type="password" class="form-control" placeholder="Repeat password"></div>
+                <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="terms"><label class="form-check-label muted small" for="terms">I agree to return borrowed items on time and respect fellow students.</label></div></div>
+                <div class="col-12"><button type="button" class="btn btn-grad w-100 py-3 rounded-4" data-bs-toggle="modal" data-bs-target="#signupModal">Create account</button></div>
+              </div>
+            </form>
+            <p class="text-center muted small mt-4 mb-0">Already have an account? <a href="#login">Log in</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="py-4">
+  <div class="container d-flex flex-wrap justify-content-between muted small gap-2">
+    <span>© 2026 CampusSwap • Borrow. Share. Save.</span>
+    <span>Innovation Carnival Frontend Prototype by Prasoon Verma</span>
+  </div>
+</footer>
+
+<!-- MODALS -->
+<div class="modal fade" id="requestModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content text-center p-4">
+  <div class="step-icon mx-auto mb-3 rounded-circle">✅</div><h4>Request sent!</h4>
+  <p class="muted">The item owner has been notified. Track it on your dashboard.</p>
+  <a href="#dashboard" class="btn btn-grad rounded-4 py-2" data-bs-dismiss="modal">Go to dashboard</a>
+</div></div></div>
+
+<div class="modal fade" id="postModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content text-center p-4">
+  <div class="step-icon mx-auto mb-3 rounded-circle">🌱</div><h4>Item posted successfully!</h4>
+  <p class="muted">Your listing is now visible to students on campus.</p>
+  <a href="#browse" class="btn btn-grad rounded-4 py-2" data-bs-dismiss="modal">View in Browse</a>
+</div></div></div>
+
+<div class="modal fade" id="loginModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content text-center p-4">
+  <div class="step-icon mx-auto mb-3 rounded-circle">👋</div><h4>Welcome back, Prasoon!</h4>
+  <p class="muted">You're logged in from Unity Hostel &amp; PG. Let's find something to borrow.</p>
+  <a href="#dashboard" class="btn btn-grad rounded-4 py-2" data-bs-dismiss="modal">Open dashboard</a>
+</div></div></div>
+
+<div class="modal fade" id="signupModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content text-center p-4">
+  <div class="step-icon mx-auto mb-3 rounded-circle">🎉</div><h4>Account created!</h4>
+  <p class="muted">Welcome to CampusSwap, Prasoon. Start by browsing items or sharing one of yours.</p>
+  <a href="#browse" class="btn btn-grad rounded-4 py-2" data-bs-dismiss="modal">Start browsing</a>
+</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
